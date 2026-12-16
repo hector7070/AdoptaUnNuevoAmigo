@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Head, router } from "@inertiajs/react";
 import {
   Avatar,
@@ -8,6 +8,10 @@ import {
   Chip,
   Divider,
   Input,
+  Modal,
+  ModalBody,
+  ModalContent,
+  ModalHeader,
   Pagination,
   Select,
   SelectItem,
@@ -166,6 +170,65 @@ export default function SolicitudesPage({
     : undefined;
   const selectedEstado = selectedSolicitud ? selectedSolicitud.estado : null;
   const selectedVisitResult = selectedVisit ? selectedVisit.resultado : null;
+
+  const [bitacoraOpen, setBitacoraOpen] = useState(false);
+  const [bitacora, setBitacora] = useState<
+    {
+      id: number;
+      estadoAnterior: string | null;
+      estadoNuevo: string;
+      usuarioCorreo: string;
+      comentario?: string | null;
+      fechaUtc: string;
+    }[]
+  | null>(null);
+  const [bitacoraError, setBitacoraError] = useState<string | null>(null);
+
+  const abrirBitacora = async () => {
+    if (!selectedSolicitud) return;
+    setBitacora(null);
+    setBitacoraError(null);
+    setBitacoraOpen(true);
+
+    try {
+      const resp = await fetch(`/admin/solicitudes/${selectedSolicitud.idSolicitud}/bitacora`);
+      const datos = await resp.json();
+      if (resp.ok) setBitacora(datos);
+      else setBitacoraError(typeof datos === "string" ? datos : "No se pudo obtener la bitácora.");
+    } catch {
+      setBitacoraError("No se pudo obtener la bitácora.");
+    }
+  };
+
+  const [prediccion, setPrediccion] = useState<{
+    puntaje: number;
+    nivel: string;
+    probabilidadExito: number;
+    advertencia?: string | null;
+  } | null>(null);
+  const [prediccionError, setPrediccionError] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!selectedSolicitud) return;
+    let cancelado = false;
+    setPrediccion(null);
+    setPrediccionError(null);
+
+    fetch(`/admin/solicitudes/${selectedSolicitud.idSolicitud}/prediccion`)
+      .then(async (resp) => {
+        const datos = await resp.json();
+        if (cancelado) return;
+        if (resp.ok) setPrediccion(datos);
+        else setPrediccionError(datos?.error ?? "Sin puntaje ML.");
+      })
+      .catch(() => {
+        if (!cancelado) setPrediccionError("No se pudo obtener el puntaje ML.");
+      });
+
+    return () => {
+      cancelado = true;
+    };
+  }, [selectedId]);
 
   const handleConfirmStateChange = () => {
     if (!pendingStateChange) return;
@@ -480,9 +543,14 @@ export default function SolicitudesPage({
                 {/* Next Step & Actions */}
                 <div className="flex flex-col gap-4 md:col-span-8">
                   <div>
-                    <h2 className="text-xl font-bold text-[#11181C]">
-                      El siguiente paso: conocerse
-                    </h2>
+                    <div className="flex items-start justify-between gap-2">
+                      <h2 className="text-xl font-bold text-[#11181C]">
+                        El siguiente paso: conocerse
+                      </h2>
+                      <Button size="sm" variant="flat" radius="full" onPress={abrirBitacora}>
+                        Ver bitácora
+                      </Button>
+                    </div>
                     <p className="mt-1 text-sm text-[#52525B]">
                       <strong className="text-[#11181C]">
                         {selectedAdoptante?.nombre ??
@@ -516,6 +584,14 @@ export default function SolicitudesPage({
                             selectedVisit.voluntarioNombre ?? "Voluntario"
                           }`
                         : "Sin programar"}
+                    </p>
+                    <p>
+                      <strong className="text-[#11181C]">Puntaje ML:</strong>{" "}
+                      {prediccion
+                        ? `${prediccion.puntaje}% · ${prediccion.nivel}${
+                            prediccion.advertencia ? ` · ${prediccion.advertencia}` : ""
+                          }`
+                        : prediccionError ?? "Cargando..."}
                     </p>
                     {selectedAdoptante?.otrasMascotas && (
                       <p className="sm:col-span-2">
@@ -699,6 +775,35 @@ export default function SolicitudesPage({
             </CardBody>
           </Card>
         )}
+
+        <Modal isOpen={bitacoraOpen} onOpenChange={setBitacoraOpen} size="lg" scrollBehavior="inside">
+          <ModalContent>
+            <ModalHeader>
+              Historial de la solicitud #{selectedSolicitud?.idSolicitud}
+            </ModalHeader>
+            <ModalBody>
+              {bitacoraError && <p className="text-sm text-danger-600">{bitacoraError}</p>}
+              {!bitacoraError && bitacora === null && (
+                <p className="text-sm text-[#52525B]">Cargando...</p>
+              )}
+              {bitacora && bitacora.length === 0 && (
+                <p className="text-sm text-[#52525B]">Sin registros en la bitácora.</p>
+              )}
+              {bitacora?.map((b) => (
+                <div key={b.id} className="rounded-xl bg-[#FAF8F5] p-3 text-xs">
+                  <p className="font-semibold text-[#11181C]">
+                    {b.estadoAnterior ? `${b.estadoAnterior} → ` : ""}
+                    {b.estadoNuevo}
+                  </p>
+                  <p className="mt-1 text-[#52525B]">
+                    {new Date(b.fechaUtc).toLocaleString()} · {b.usuarioCorreo}
+                  </p>
+                  {b.comentario && <p className="mt-1 text-[#52525B]">{b.comentario}</p>}
+                </div>
+              ))}
+            </ModalBody>
+          </ModalContent>
+        </Modal>
 
         <ConfirmModal
           isOpen={pendingStateChange !== null}

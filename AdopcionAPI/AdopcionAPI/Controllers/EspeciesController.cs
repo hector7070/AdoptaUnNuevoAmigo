@@ -1,6 +1,7 @@
 ﻿using Abstracciones.Especies;
 using Abstracciones.Modelos;
 using DA.Contexto;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 
@@ -15,6 +16,7 @@ namespace AdopcionAPI.Controllers
         public EspeciesController(IEspecieFlujo especieFlujo) => _especieFlujo = especieFlujo;
 
 
+        [AllowAnonymous]
         [HttpGet]
         [ProducesResponseType<IReadOnlyList<IEspecieDtos.EspecieDto>>(StatusCodes.Status200OK)]
         [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest)]
@@ -27,12 +29,14 @@ namespace AdopcionAPI.Controllers
             return Ok(resultado.Items);
         }
 
+        [AllowAnonymous]
         [HttpGet("{id:int:min(1)}")]
         [ProducesResponseType<IEspecieDtos.EspecieDto>(StatusCodes.Status200OK)]
         [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
         public async Task<ActionResult<IEspecieDtos.EspecieDto>> Obtener(int id, CancellationToken ct) =>
             Ok(await _especieFlujo.ObtenerAsync(id, ct));
 
+        [Authorize(Roles = "Administrador,Coordinador")]
         [HttpPost]
         [ProducesResponseType<IEspecieDtos.EspecieDto>(StatusCodes.Status201Created)]
         [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest)]
@@ -43,6 +47,7 @@ namespace AdopcionAPI.Controllers
             return CreatedAtAction(nameof(Obtener), new { id = creado.Id }, creado);
         }
 
+        [Authorize(Roles = "Administrador,Coordinador")]
         [HttpPut("{id:int:min(1)}")]
         [ProducesResponseType(StatusCodes.Status204NoContent)]
         [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest)]
@@ -54,6 +59,7 @@ namespace AdopcionAPI.Controllers
             return NoContent();
         }
 
+        [Authorize(Roles = "Administrador,Coordinador")]
         [HttpDelete("{id:int:min(1)}")]
         [ProducesResponseType(StatusCodes.Status204NoContent)]
         [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]

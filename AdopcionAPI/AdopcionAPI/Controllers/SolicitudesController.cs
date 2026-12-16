@@ -1,4 +1,5 @@
 ﻿using Abstracciones.Solicitudes;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using System.Security.Claims;
 using static Abstracciones.Solicitudes.SolicitudAdopcionDtos;
@@ -17,6 +18,7 @@ namespace AdopcionAPI.Controllers
         private string? ObtenerCorreoUsuario() =>
             User.FindFirstValue(ClaimTypes.Email) ?? User.Identity?.Name;
 
+        [Authorize(Roles = "Administrador,Coordinador,Voluntario")]
         [HttpGet]
         public async Task<ActionResult<IReadOnlyList<SolicitudDto>>> Listar([FromQuery] SolicitudFiltro filtro, CancellationToken ct)
         {
@@ -27,16 +29,19 @@ namespace AdopcionAPI.Controllers
             return Ok(r.Items);
         }
 
+        [Authorize(Roles = "Administrador,Coordinador,Voluntario")]
         [HttpGet("{id:int:min(1)}")]
         public async Task<ActionResult<SolicitudDto>> Obtener(int id, CancellationToken ct) =>
             Ok(await _flujo.ObtenerAsync(id, ct));
 
+        [Authorize(Roles = "Administrador,Coordinador,Voluntario")]
         [HttpGet("{id:int:min(1)}/bitacora")]
         [ProducesResponseType<IReadOnlyList<BitacoraSolicitudDto>>(StatusCodes.Status200OK)]
         [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
         public async Task<ActionResult<IReadOnlyList<BitacoraSolicitudDto>>> ObtenerBitacora(int id, CancellationToken ct) =>
             Ok(await _flujo.ListarBitacoraAsync(id, ct));
 
+        [AllowAnonymous]
         [HttpPost]
         [ProducesResponseType<SolicitudDto>(StatusCodes.Status201Created)]
         [ProducesResponseType<ProblemDetails>(StatusCodes.Status409Conflict)]
@@ -46,6 +51,7 @@ namespace AdopcionAPI.Controllers
             return CreatedAtAction(nameof(Obtener), new { id = creada.IdSolicitud }, creada);
         }
 
+        [Authorize(Roles = "Administrador,Coordinador")]
         [HttpPatch("{id:int:min(1)}/estado")]
         [ProducesResponseType(StatusCodes.Status204NoContent)]
         [ProducesResponseType<ProblemDetails>(StatusCodes.Status409Conflict)]

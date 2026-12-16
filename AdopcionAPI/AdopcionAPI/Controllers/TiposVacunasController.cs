@@ -1,5 +1,6 @@
 ﻿using Abstracciones.Especies;
 using Abstracciones.TiposVacunas;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using static Abstracciones.TiposVacunas.TipoVacunaDtos;
 
@@ -15,6 +16,7 @@ namespace AdopcionAPI.Controllers
         public TiposVacunasController(ITipoVacunaFlujo tipoVacunaFlujo) => _tipoVacunaFlujo = tipoVacunaFlujo;
 
 
+        [AllowAnonymous]
         [HttpGet]
         [ProducesResponseType<IReadOnlyList<TipoVacunaDto>>(StatusCodes.Status200OK)]
         [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest)]
@@ -27,12 +29,14 @@ namespace AdopcionAPI.Controllers
             return Ok(resultado.Items);
         }
 
+        [AllowAnonymous]
         [HttpGet("{id:int:min(1)}")]
         [ProducesResponseType<TipoVacunaDto>(StatusCodes.Status200OK)]
         [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
         public async Task<ActionResult<TipoVacunaDto>> Obtener(int id, CancellationToken ct) =>
             Ok(await _tipoVacunaFlujo.ObtenerAsync(id, ct));
 
+        [Authorize(Roles = "Administrador,Coordinador,Veterinario")]
         [HttpPost]
         [ProducesResponseType<TipoVacunaDto>(StatusCodes.Status201Created)]
         [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest)]
@@ -43,6 +47,7 @@ namespace AdopcionAPI.Controllers
             return CreatedAtAction(nameof(Obtener), new { id = creado.IdTipoVacuna }, creado);
         }
 
+        [Authorize(Roles = "Administrador,Coordinador,Veterinario")]
         [HttpPut("{id:int:min(1)}")]
         [ProducesResponseType(StatusCodes.Status204NoContent)]
         [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest)]
@@ -54,6 +59,7 @@ namespace AdopcionAPI.Controllers
             return NoContent();
         }
 
+        [Authorize(Roles = "Administrador,Coordinador,Veterinario")]
         [HttpDelete("{id:int:min(1)}")]
         [ProducesResponseType(StatusCodes.Status204NoContent)]
         [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]

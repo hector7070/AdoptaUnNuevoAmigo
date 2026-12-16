@@ -1,4 +1,5 @@
 ﻿using Abstracciones.Razas;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using System.Security.Cryptography;
 using System.Text.Json;
@@ -15,6 +16,7 @@ namespace AdopcionAPI.Controllers
 
         public RazasController(IRazaFlujo razaFlujo) => _razaFlujo = razaFlujo;
 
+        [AllowAnonymous]
         [HttpGet]
         [ProducesResponseType<IReadOnlyList<RazaDto>>(StatusCodes.Status200OK)]
         [ProducesResponseType(StatusCodes.Status304NotModified)]
@@ -34,6 +36,7 @@ namespace AdopcionAPI.Controllers
             return Ok(resultado.Items);
         }
 
+        [AllowAnonymous]
         [HttpGet("{id:int:min(1)}")]
         [ProducesResponseType<RazaDto>(StatusCodes.Status200OK)]
         [ProducesResponseType(StatusCodes.Status304NotModified)]
@@ -57,6 +60,7 @@ namespace AdopcionAPI.Controllers
             return $"\"{Convert.ToHexString(hash)[..16]}\"";
         }
 
+        [Authorize(Roles = "Administrador,Coordinador")]
         [HttpPost]
         [ProducesResponseType<RazaDto>(StatusCodes.Status201Created)]
         [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest)]

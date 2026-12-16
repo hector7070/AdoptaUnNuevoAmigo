@@ -6,6 +6,7 @@ namespace AdopcionAPI.Controllers
 {
     [Route("api/[controller]")]
     [ApiController]
+    [Authorize(Roles = nameof(RolUsuario.Administrador))]
     public class UsuariosController : ControllerBase
     {
         private readonly IUsuarioFlujo _flujo;

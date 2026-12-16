@@ -1,4 +1,4 @@
-using Abstracciones.Seguimientos;
+﻿using Abstracciones.Seguimientos;
 using Abstracciones.Solicitudes;
 using Abstracciones.Usuarios;
 using AdopcionWeb.Clients;
@@ -80,6 +80,8 @@ public class AdminPanelController : Controller
         RenderInventarioAsync(null, null, ct);
 
     [Authorize(Roles = "Administrador,Coordinador")]
+    [ValidateAntiForgeryToken]
+
     [HttpPost("inventario")]
     public async Task<IActionResult> CrearAnimal([FromBody] AnimalFormInput input, CancellationToken ct)
     {
@@ -107,6 +109,8 @@ public class AdminPanelController : Controller
     }
 
     [Authorize(Roles = "Administrador,Coordinador")]
+    [ValidateAntiForgeryToken]
+
     [HttpPost("inventario/{id:int:min(1)}/editar")]
     public async Task<IActionResult> EditarAnimal(int id, [FromBody] AnimalFormInput input, CancellationToken ct)
     {
@@ -134,6 +138,8 @@ public class AdminPanelController : Controller
     }
 
     [Authorize(Roles = "Administrador,Coordinador")]
+    [ValidateAntiForgeryToken]
+
     [HttpPost("inventario/{id:int:min(1)}/desactivar")]
     public async Task<IActionResult> DesactivarAnimal(int id, CancellationToken ct)
     {
@@ -184,6 +190,8 @@ public class AdminPanelController : Controller
         RenderHistorialAsync(animalId, null, null, ct);
 
     [Authorize(Roles = "Administrador,Coordinador,Veterinario")]
+    [ValidateAntiForgeryToken]
+
     [HttpPost("historial-medico/vacunas")]
     public async Task<IActionResult> RegistrarVacuna([FromBody] VacunaFormInput input, CancellationToken ct)
     {
@@ -210,6 +218,8 @@ public class AdminPanelController : Controller
     }
 
     [Authorize(Roles = "Administrador,Coordinador,Veterinario")]
+    [ValidateAntiForgeryToken]
+
     [HttpPost("historial-medico/consultas")]
     public async Task<IActionResult> RegistrarConsulta([FromBody] ConsultaFormInput input, CancellationToken ct)
     {
@@ -324,6 +334,8 @@ public class AdminPanelController : Controller
         RenderUsuariosAsync(null, null, ct);
 
     [Authorize(Roles = "Administrador")]
+    [ValidateAntiForgeryToken]
+
     [HttpPost("usuarios")]
     public async Task<IActionResult> CrearUsuario([FromBody] UsuarioFormInput input, CancellationToken ct)
     {
@@ -350,6 +362,8 @@ public class AdminPanelController : Controller
     }
 
     [Authorize(Roles = "Administrador")]
+    [ValidateAntiForgeryToken]
+
     [HttpPost("usuarios/{id:int:min(1)}/rol")]
     public async Task<IActionResult> CambiarRolUsuario(int id, [FromBody] UsuarioRolFormInput input, CancellationToken ct)
     {

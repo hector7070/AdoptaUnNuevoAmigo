@@ -1,10 +1,12 @@
-using Abstracciones.Reportes;
+﻿using Abstracciones.Reportes;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace AdopcionAPI.Controllers;
 
 [Route("api/[controller]")]
 [ApiController]
+    [Authorize(Roles = "Administrador,Coordinador")]
 public class ReportesController : ControllerBase
 {
     private readonly IReporteFlujo _reporteFlujo;

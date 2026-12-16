@@ -1,4 +1,5 @@
 ﻿using Abstracciones.Consultas;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using static Abstracciones.Consultas.ConsultaDtos;
 
@@ -13,6 +14,7 @@ namespace AdopcionAPI.Controllers
         private readonly IConsultaFlujo _flujo;
         public ConsultasController(IConsultaFlujo flujo) => _flujo = flujo;
 
+        [AllowAnonymous]
         [HttpGet]
         public async Task<ActionResult<IReadOnlyList<ConsultaDto>>> Listar([FromQuery] ConsultaFiltro filtro, CancellationToken ct)
         {
@@ -23,9 +25,11 @@ namespace AdopcionAPI.Controllers
             return Ok(r.Items);
         }
 
+        [AllowAnonymous]
         [HttpGet("{id:int:min(1)}")]
         public async Task<ActionResult<ConsultaDto>> Obtener(int id, CancellationToken ct) => Ok(await _flujo.ObtenerAsync(id, ct));
 
+        [Authorize(Roles = "Administrador,Coordinador,Veterinario")]
         [HttpPost]
         public async Task<ActionResult<ConsultaDto>> Crear(ConsultaCrearDTO dto, CancellationToken ct)
         {
@@ -33,6 +37,7 @@ namespace AdopcionAPI.Controllers
             return CreatedAtAction(nameof(Obtener), new { id = c.IdConsulta }, c);
         }
 
+        [Authorize(Roles = "Administrador,Coordinador,Veterinario")]
         [HttpPut("{id:int:min(1)}")]
         public async Task<IActionResult> Actualizar(int id, ConsultaActualizarDTO dto, CancellationToken ct)
         {

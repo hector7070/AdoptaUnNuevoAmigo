@@ -94,7 +94,7 @@ export default function AnimalDetailPage({
 
         <div className="grid grid-cols-1 gap-8 md:grid-cols-12 md:items-start">
           {/* Left column: Pet photo + quick facts */}
-          <div className="md:col-span-5 md:sticky md:top-20">
+          <div className="order-2 md:order-1 md:col-span-5 md:sticky md:top-20">
             <Card className="overflow-hidden rounded-[22px] border-none bg-stone-800 shadow-[0_14px_30px_-8px_rgba(0,0,0,0.24),0_4px_12px_-4px_rgba(0,0,0,0.12)]">
               <img
                 src={imageUrl}
@@ -126,7 +126,7 @@ export default function AnimalDetailPage({
           </div>
 
           {/* Right column: Story, Health, Adoption Process & CTA */}
-          <div className="flex flex-col gap-6 md:col-span-7">
+          <div className="order-1 flex flex-col gap-6 md:order-2 md:col-span-7">
             <div>
               <h1 className="text-3xl font-bold tracking-tight text-[#11181C] md:text-4xl">
                 {animal.nombre} • {ageText}

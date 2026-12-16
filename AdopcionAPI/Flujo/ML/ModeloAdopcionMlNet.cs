@@ -40,7 +40,7 @@ namespace Flujo.ML
         private readonly object _candado = new();
         private volatile Estado? _estado;
 
-        public ModeloInfo? Info => _estado.Info;
+        public ModeloInfo? Info => _estado?.Info;
 
         public ModeloAdopcionMlNet(string carpeta, ILogger<ModeloAdopcionMlNet> log)
         {
@@ -102,7 +102,7 @@ namespace Flujo.ML
                     Version: DateTime.UtcNow.ToString("yyyyMMdd-HHmmss"),
                     EntrenadoEnUtc: DateTime.UtcNow,
                     Origen: origen,
-                    Algoritmo: mejor.Nombre,
+                    Algoritmo: mejor.Nombre ?? "Desconocido",
                     FilasEntrenamiento: datos.Count - filasPrueba,
                     FilasPrueba: filasPrueba,
                     TasaExito: Math.Round(datos.Count(d => d.Exito) / (double)datos.Count, 4),

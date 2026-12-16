@@ -12,10 +12,10 @@ namespace Abstracciones.ML
     {
 
         public float EdadAnimalMeses { get; set; }
-        public string Tamanio { get; set; }
+        public string Tamanio { get; set; } = string.Empty;
 
-        public string Esterilizado { get; set; }
-        public string TipoVivienda { get; set; }
+        public string Esterilizado { get; set; } = string.Empty;
+        public string TipoVivienda { get; set; } = string.Empty;
         public float ExperienciaPrevia { get; set; }                // 0/1
         public float HayNinos { get; set; }                         // 0/1
         public float CantidadOtrasMascotas { get; set; }

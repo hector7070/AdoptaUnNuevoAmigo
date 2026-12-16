@@ -1,4 +1,4 @@
-<Project Sdk="Microsoft.NET.Sdk.Web">
+﻿<Project Sdk="Microsoft.NET.Sdk.Web">
 
   <PropertyGroup>
     <TargetFramework>net10.0</TargetFramework>
@@ -11,10 +11,6 @@
   <ItemGroup>
     <PackageReference Include="AspNetCore.InertiaCore" Version="0.0.9" />
     <PackageReference Include="Vite.AspNetCore" Version="2.4.1" />
-  </ItemGroup>
-
-  <ItemGroup>
-    <ProjectReference Include="..\Abstracciones\Abstracciones.csproj" />
   </ItemGroup>
 
   <Target Name="EnsureReactDependencies" BeforeTargets="Build" Condition=" '$(Configuration)' == 'Debug' And !Exists('$(ReactRoot)node_modules') And '$(CI)' != 'true' ">

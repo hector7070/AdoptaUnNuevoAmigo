@@ -1,4 +1,4 @@
-using Abstracciones.Solicitudes;
+﻿using Abstracciones.Solicitudes;
 using AdopcionWeb.Clients;
 using InertiaCore;
 using Microsoft.AspNetCore.Authorization;
@@ -40,6 +40,9 @@ public class AdminController : Controller
         return await RenderSolicitudesAsync(null, null, ct);
     }
 
+    [ValidateAntiForgeryToken]
+
+
     [HttpPost("solicitudes/{id:int:min(1)}/estado")]
     public async Task<IActionResult> CambiarEstado(
         int id,
@@ -57,6 +60,9 @@ public class AdminController : Controller
             ok ? null : error,
             ct);
     }
+
+    [ValidateAntiForgeryToken]
+
 
     [HttpPost("solicitudes/{id:int:min(1)}/visita")]
     public async Task<IActionResult> ProgramarVisita(
@@ -77,6 +83,20 @@ public class AdminController : Controller
             ok ? $"Visita domiciliaria programada para la solicitud #{id}!" : null,
             ok ? null : error,
             ct);
+    }
+
+    [HttpGet("solicitudes/{id:int:min(1)}/prediccion")]
+    public async Task<IActionResult> Prediccion(int id, CancellationToken ct)
+    {
+        var (prediccion, error) = await _solicitudesApi.ObtenerPrediccionAsync(id, ct);
+        return prediccion is not null ? Ok(prediccion) : NotFound(new { error });
+    }
+
+    [HttpGet("solicitudes/{id:int:min(1)}/bitacora")]
+    public async Task<IActionResult> Bitacora(int id, CancellationToken ct)
+    {
+        var (items, error) = await _solicitudesApi.ObtenerBitacoraAsync(id, ct);
+        return error is null ? Ok(items) : Problem(error);
     }
 
     private async Task<IActionResult> RenderSolicitudesAsync(

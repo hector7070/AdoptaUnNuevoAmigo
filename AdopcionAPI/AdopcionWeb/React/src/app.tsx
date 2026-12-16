@@ -1,6 +1,7 @@
 import "./app.css";
 import { createRoot } from "react-dom/client";
-import { createInertiaApp } from "@inertiajs/react";
+import { createInertiaApp, router } from "@inertiajs/react";
+import axios from "axios";
 import { HeroUIProvider } from "@heroui/react";
 
 createInertiaApp({
@@ -15,6 +16,12 @@ createInertiaApp({
     return page;
   },
   setup({ el, App, props }) {
+    const syncToken = (page: any) => {
+      axios.defaults.headers.common["X-CSRF-TOKEN"] = String(page?.props?.csrfToken ?? "");
+    };
+    syncToken(props.initialPage);
+    router.on("success", (event: any) => syncToken(event?.detail?.page));
+
     createRoot(el).render(
       <HeroUIProvider>
         <App {...props} />

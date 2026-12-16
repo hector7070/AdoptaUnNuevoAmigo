@@ -1,5 +1,6 @@
 ﻿using Abstracciones.Adoptantes;
 using Abstracciones.Animales;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using static Abstracciones.Adoptantes.AdoptanteDtos;
 using static Abstracciones.Animales.AnimalDtos;
@@ -17,6 +18,7 @@ namespace AdopcionAPI.Controllers
         public AdoptantesController(IAdoptanteFlujo adoptanteFlujo) => _adoptanteFlujo = adoptanteFlujo;
 
 
+        [AllowAnonymous]
         [HttpGet]
         [ProducesResponseType<IReadOnlyList<AdoptanteDto>>(StatusCodes.Status200OK)]
         [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest)]
@@ -29,12 +31,14 @@ namespace AdopcionAPI.Controllers
             return Ok(resultado.Items);
         }
 
+        [AllowAnonymous]
         [HttpGet("{id:int:min(1)}")]
         [ProducesResponseType<AdoptanteDto>(StatusCodes.Status200OK)]
         [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
         public async Task<ActionResult<AdoptanteDto>> Obtener(int id, CancellationToken ct) =>
             Ok(await _adoptanteFlujo.ObtenerAsync(id, ct));
 
+        [AllowAnonymous]
         [HttpPost]
         [ProducesResponseType<AdoptanteDto>(StatusCodes.Status201Created)]
         [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest)]
@@ -45,6 +49,7 @@ namespace AdopcionAPI.Controllers
             return CreatedAtAction(nameof(Obtener), new { id = creado.IdAdoptante }, creado);
         }
 
+        [Authorize(Roles = "Administrador,Coordinador")]
         [HttpPut("{id:int:min(1)}")]
         [ProducesResponseType(StatusCodes.Status204NoContent)]
         [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest)]
@@ -56,6 +61,7 @@ namespace AdopcionAPI.Controllers
             return NoContent();
         }
 
+        [Authorize(Roles = "Administrador,Coordinador")]
         [HttpDelete("{id:int:min(1)}")]
         [ProducesResponseType(StatusCodes.Status204NoContent)]
         [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]

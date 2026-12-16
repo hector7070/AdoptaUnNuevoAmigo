@@ -1,4 +1,4 @@
-using Abstracciones.ML;
+﻿using Abstracciones.ML;
 using AdopcionWeb.Clients;
 using AdopcionWeb.Middleware;
 using InertiaCore.Extensions;
@@ -31,6 +31,7 @@ builder.Services
 
 // El catálogo público no exige sesión, así que NO se pone una política global.
 builder.Services.AddAuthorization();
+builder.Services.AddAntiforgery(o => o.HeaderName = "X-CSRF-TOKEN");
 builder.Services.AddHttpContextAccessor();
 builder.Services.AddTransient<TokenApiHandler>();
 
@@ -76,6 +77,10 @@ builder.Services.AddHttpClient<AdminPanelApiClient>(client =>
 
 // Cliente del login: NO lleva el handler, todavía no hay token.
 builder.Services.AddHttpClient<ICuentaApi, CuentaApi>(client =>
+{
+    client.BaseAddress = new Uri(apiBaseUrl);
+});
+builder.Services.AddHttpClient<TseApiClient>(client =>
 {
     client.BaseAddress = new Uri(apiBaseUrl);
 });

@@ -1,4 +1,4 @@
-using Abstracciones.VisitasDomiciliarias;
+﻿using Abstracciones.VisitasDomiciliarias;
 using AdopcionWeb.Clients;
 using InertiaCore;
 using Microsoft.AspNetCore.Authorization;
@@ -38,6 +38,9 @@ public class VoluntarioController : Controller
         return await RenderPanelAsync(null, null, ct);
     }
 
+    [ValidateAntiForgeryToken]
+
+
     [HttpPost("visitas/{id:int:min(1)}/resultado")]
     public async Task<IActionResult> RegistrarVisita(
         int id,
@@ -53,6 +56,9 @@ public class VoluntarioController : Controller
             ok ? null : error,
             ct);
     }
+
+    [ValidateAntiForgeryToken]
+
 
     [HttpPost("seguimientos/{id:int:min(1)}/resultado")]
     public async Task<IActionResult> RegistrarSeguimiento(

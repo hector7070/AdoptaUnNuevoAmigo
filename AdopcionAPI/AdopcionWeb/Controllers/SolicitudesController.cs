@@ -1,4 +1,4 @@
-using AdopcionWeb.Clients;
+﻿using AdopcionWeb.Clients;
 using AdopcionWeb.Models;
 using InertiaCore;
 using Microsoft.AspNetCore.Mvc;
@@ -11,11 +11,23 @@ public class SolicitudesController : Controller
 {
     private readonly AnimalesApiClient _animalesApi;
     private readonly SolicitudesApiClient _solicitudesApi;
+    private readonly TseApiClient _tseApi;
 
-    public SolicitudesController(AnimalesApiClient animalesApi, SolicitudesApiClient solicitudesApi)
+    public SolicitudesController(AnimalesApiClient animalesApi, SolicitudesApiClient solicitudesApi, TseApiClient tseApi)
     {
         _animalesApi = animalesApi;
         _solicitudesApi = solicitudesApi;
+        _tseApi = tseApi;
+    }
+
+    [HttpGet("/Adopcion/Tse/{cedula}")]
+    public async Task<IActionResult> ConsultarTse(string cedula, CancellationToken ct)
+    {
+        if (string.IsNullOrWhiteSpace(cedula) || cedula.Length < 9 || cedula.Length > 20)
+            return BadRequest();
+
+        var persona = await _tseApi.ObtenerAsync(cedula, ct);
+        return persona is null ? NotFound() : Ok(persona);
     }
 
     [HttpGet("/Adopcion/Solicitar/{animalId:int:min(1)}")]
@@ -23,6 +35,9 @@ public class SolicitudesController : Controller
     {
         return await RenderFormularioAsync(animalId, null, null, ct);
     }
+
+    [ValidateAntiForgeryToken]
+
 
     [HttpPost("/Adopcion/Solicitar/{animalId:int:min(1)}")]
     public async Task<IActionResult> Enviar(

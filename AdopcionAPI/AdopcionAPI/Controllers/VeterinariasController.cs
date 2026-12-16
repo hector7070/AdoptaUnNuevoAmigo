@@ -1,5 +1,6 @@
 ﻿using Abstracciones.Especies;
 using Abstracciones.Veterinarias;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using static Abstracciones.Veterinarias.VeterinariaDtos;
 
@@ -8,6 +9,7 @@ namespace AdopcionAPI.Controllers
 
     [Route("api/[controller]")]
     [ApiController]
+    [Authorize(Roles = "Administrador,Coordinador,Veterinario")]
     public class VeterinariasController : ControllerBase
     {
 

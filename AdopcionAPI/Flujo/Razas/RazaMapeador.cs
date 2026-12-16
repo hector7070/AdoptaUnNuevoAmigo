@@ -15,7 +15,7 @@ namespace Flujo.Razas
       r.Nombre,
       r.Descripcion,
       r.EspecieId,
-      r.Especie?.Nombre,
+      r.Especie?.Nombre ?? string.Empty,
       r.FechaRegistro);
 
     }

@@ -65,7 +65,7 @@ namespace DA
                 var texto = filtro.Q.Trim();
                 consulta = consulta.Where(c =>
                     c.Nombre.Contains(texto) ||
-                    c.Descripcion.Contains(texto));
+                    c.Descripcion != null && c.Descripcion.Contains(texto));
             }
 
             var total = await consulta.CountAsync(ct);

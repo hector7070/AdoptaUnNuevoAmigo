@@ -1,8 +1,10 @@
-using Abstracciones.Comunes;
+﻿using Abstracciones.Comunes;
 using Abstracciones.ML;
 using Abstracciones.Seguimientos;
 using Abstracciones.Solicitudes;
 using Abstracciones.Usuarios;
+using Abstracciones.Tse;
+using AdopcionAPI.Servicios;
 using AdopcionAPI.Endpoints;
 using AdopcionAPI.Errores;
 using AdopcionAPI.Restricciones;
@@ -43,6 +45,14 @@ builder.Services.AddDatos(builder.Configuration);
 builder.Services.AddSeguridadDatos();
 builder.Services.AddFlujo();
 builder.Services.AddSeguridadFlujo();
+
+builder.Services.AddHttpClient<ITseCliente, TseCliente>(c =>
+{
+    var urlBase = builder.Configuration["Tse:UrlBase"];
+    if (!string.IsNullOrWhiteSpace(urlBase))
+        c.BaseAddress = new Uri(urlBase.TrimEnd('/') + "/");
+    c.Timeout = TimeSpan.FromSeconds(10);
+});
 
 // Machine Learning
 

@@ -1,0 +1,12 @@
+@inject Microsoft.AspNetCore.Http.IHttpContextAccessor HttpContextAccessor
+@{
+    var usuario = HttpContextAccessor.HttpContext?.User;
+}
+@if (usuario?.Identity?.IsAuthenticated == true)
+{
+    <span class="text-muted small">Sesión: @usuario.Identity.Name (@usuario.FindFirst(System.Security.Claims.ClaimTypes.Role)?.Value)</span>
+}
+else
+{
+    <span class="text-muted small">Sin sesión iniciada</span>
+}

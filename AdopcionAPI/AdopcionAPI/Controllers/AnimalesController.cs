@@ -1,5 +1,6 @@
 ﻿using Abstracciones.Animales;
 using Abstracciones.Especies;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using static Abstracciones.Animales.AnimalDtos;
 
@@ -16,6 +17,7 @@ namespace AdopcionAPI.Controllers
         public AnimalesController(IAnimalFlujo animalFlujo) => _animalFlujo = animalFlujo;
 
 
+        [AllowAnonymous]
         [HttpGet]
         [ProducesResponseType<IReadOnlyList<AnimalDto>>(StatusCodes.Status200OK)]
         [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest)]
@@ -28,12 +30,14 @@ namespace AdopcionAPI.Controllers
             return Ok(resultado.Items);
         }
 
+        [AllowAnonymous]
         [HttpGet("{id:int:min(1)}")]
         [ProducesResponseType<AnimalDto>(StatusCodes.Status200OK)]
         [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
         public async Task<ActionResult<AnimalDto>> Obtener(int id, CancellationToken ct) =>
             Ok(await _animalFlujo.ObtenerAsync(id, ct));
 
+        [Authorize(Roles = "Administrador,Coordinador")]
         [HttpPost]
         [ProducesResponseType<AnimalDto>(StatusCodes.Status201Created)]
         [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest)]
@@ -44,6 +48,7 @@ namespace AdopcionAPI.Controllers
             return CreatedAtAction(nameof(Obtener), new { id = creado.IdAnimal }, creado);
         }
 
+        [Authorize(Roles = "Administrador,Coordinador")]
         [HttpPut("{id:int:min(1)}")]
         [ProducesResponseType(StatusCodes.Status204NoContent)]
         [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest)]
@@ -55,6 +60,7 @@ namespace AdopcionAPI.Controllers
             return NoContent();
         }
 
+        [Authorize(Roles = "Administrador,Coordinador")]
         [HttpDelete("{id:int:min(1)}")]
         [ProducesResponseType(StatusCodes.Status204NoContent)]
         [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]

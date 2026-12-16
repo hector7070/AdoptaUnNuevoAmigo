@@ -8,8 +8,6 @@ namespace DA.Seed
 {
     public static class SeguridadSeeder
     {
-        private const string ClavePorDefecto = "Adopta2026!";
-
         public static async Task SeedAsync(IServiceProvider services, string? claveInicial, CancellationToken ct = default)
         {
             using var scope = services.CreateScope();
@@ -18,9 +16,13 @@ namespace DA.Seed
             if (ctx.Database.IsRelational())
                 await ctx.Database.MigrateAsync(ct);
 
-            var clave = string.IsNullOrWhiteSpace(claveInicial) || claveInicial.Length < 8
-                ? ClavePorDefecto
-                : claveInicial;
+            if (string.IsNullOrWhiteSpace(claveInicial) || claveInicial.Length < 8)
+            {
+                Console.WriteLine("Semilla:ClaveInicial no está configurada o tiene menos de 8 caracteres. No se crearon usuarios.");
+                return;
+            }
+
+            var clave = claveInicial;
 
             var pendientes = new[]
             {

@@ -10,9 +10,9 @@ namespace Abstracciones.Veterinarias
         public int IdVeterinaria { get; set; }
         public DateTime FechaRegistro { get; set; } 
 
-        public string Nombre { get; set; }
-        public string Diagnostico { get; set; }
-        public string Tratamiento { get; set; }
+        public string Nombre { get; set; } = string.Empty;
+        public string Diagnostico { get; set; } = string.Empty;
+        public string Tratamiento { get; set; } = string.Empty;
         public bool Activo { get; set; }
 
 

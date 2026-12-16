@@ -1,4 +1,5 @@
 ﻿using Abstracciones.ML;
+using Abstracciones.Usuarios;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using System.ComponentModel.DataAnnotations;
@@ -29,7 +30,7 @@ namespace AdopcionAPI.Controllers
         public ActionResult<ModeloInfo> Modelo() => Ok(_flujo.ObtenerModeloInfo());
 
         [HttpPost("api/ml/entrenar")]
-        [Authorize(Roles = "Admin")]   
+        [Authorize(Roles = nameof(RolUsuario.Administrador))]   
         public async Task<ActionResult<ModeloInfo>> Entrenar(EntrenarDTO dto, CancellationToken ct) =>
             Ok(await _flujo.EntrenarAsync(dto, ct));
 

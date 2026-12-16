@@ -1,4 +1,5 @@
 ﻿using Abstracciones.Vacunas;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using static Abstracciones.Vacunas.VacunacionDtos;
 
@@ -12,6 +13,7 @@ namespace AdopcionAPI.Controllers
         private readonly IVacunacionFlujo _flujo;
         public VacunacionesController(IVacunacionFlujo flujo) => _flujo = flujo;
 
+        [AllowAnonymous]
         [HttpGet]
         public async Task<ActionResult<IReadOnlyList<VacunacionDto>>> Listar([FromQuery] VacunacionFiltro filtro, CancellationToken ct)
         {
@@ -22,9 +24,11 @@ namespace AdopcionAPI.Controllers
             return Ok(r.Items);
         }
 
+        [AllowAnonymous]
         [HttpGet("{id:int:min(1)}")]
         public async Task<ActionResult<VacunacionDto>> Obtener(int id, CancellationToken ct) => Ok(await _flujo.ObtenerAsync(id, ct));
 
+        [Authorize(Roles = "Administrador,Coordinador,Veterinario")]
         [HttpPost]
         public async Task<ActionResult<VacunacionDto>> Crear(VacunacionCrearDTO dto, CancellationToken ct)
         {
@@ -32,6 +36,7 @@ namespace AdopcionAPI.Controllers
             return CreatedAtAction(nameof(Obtener), new { id = c.IdVacunacion }, c);
         }
 
+        [Authorize(Roles = "Administrador,Coordinador,Veterinario")]
         [HttpPut("{id:int:min(1)}")]
         public async Task<IActionResult> Actualizar(int id, VacunacionActualizarDTO dto, CancellationToken ct)
         {

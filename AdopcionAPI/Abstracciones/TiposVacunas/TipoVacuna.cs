@@ -8,7 +8,7 @@ namespace Abstracciones.TiposVacunas
     {
 
         public int IdTipoVacuna { get; set; }
-        public string Nombre { get; set; }
+        public string Nombre { get; set; } = string.Empty;
         public bool Obligatoria { get; set; }
         public bool Activo { get; set; } = true;
 

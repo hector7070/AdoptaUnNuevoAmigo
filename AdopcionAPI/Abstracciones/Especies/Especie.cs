@@ -20,7 +20,7 @@ namespace Abstracciones.Especies
 
         public DateTime FechaRegistro { get; set; }
 
-        public List<Raza> Razas { get; set; }
+        public List<Raza> Razas { get; set; } = null!;
 
     }
 }

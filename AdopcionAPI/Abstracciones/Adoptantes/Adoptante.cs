@@ -14,13 +14,13 @@ namespace Abstracciones.Adoptantes
     {
 
         public int IdAdoptante { get; set; }
-        public string Identificacion { get; set; }
-        public string Nombre { get; set; }
-        public string Contacto { get; set; }
-        public string OtrasMascotas { get; set; }
+        public string Identificacion { get; set; } = string.Empty;
+        public string Nombre { get; set; } = string.Empty;
+        public string Contacto { get; set; } = string.Empty;
+        public string OtrasMascotas { get; set; } = string.Empty;
         public int TipoViviendaId { get; set; }
 
-        public TipoVivienda TipoVivienda { get; set; }
+        public TipoVivienda TipoVivienda { get; set; } = null!;
 
         public DateTime FechaRegistro { get; set; }
        

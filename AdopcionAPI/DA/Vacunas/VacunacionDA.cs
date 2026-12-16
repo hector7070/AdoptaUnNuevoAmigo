@@ -78,8 +78,8 @@ namespace DA.Vacunas
                 .Include(v => v.Animal)
                 .Include(v => v.TipoVacuna)
                 .Where(v =>
-                    v.Animal.Activo &&
-                    v.TipoVacuna.Activo &&
+                    v.Animal != null && v.Animal.Activo &&
+                    v.TipoVacuna != null && v.TipoVacuna.Activo &&
                     v.ProximaDosis >= desdeUtc &&
                     v.ProximaDosis <= hastaUtc)
                 .OrderBy(v => v.ProximaDosis)

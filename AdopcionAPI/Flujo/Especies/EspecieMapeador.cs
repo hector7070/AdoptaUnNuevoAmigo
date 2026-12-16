@@ -9,7 +9,7 @@ namespace Flujo.Especies
     {
 
         public static IEspecieDtos.EspecieDto ADto(Especie e) =>
-            new(e.IdEspecie, e.Nombre, e.Descripcion, e.Activo, e.FechaRegistro);
+            new(e.IdEspecie, e.Nombre, e.Descripcion ?? string.Empty, e.Activo, e.FechaRegistro);
 
     }
 }

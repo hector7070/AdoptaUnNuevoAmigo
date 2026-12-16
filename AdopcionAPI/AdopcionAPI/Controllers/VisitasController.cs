@@ -1,4 +1,5 @@
 ﻿using Abstracciones.VisitasDomiciliarias;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using static Abstracciones.VisitasDomiciliarias.VisitaDtos;
 
@@ -12,6 +13,7 @@ namespace AdopcionAPI.Controllers
         private readonly IVisitaFlujo _flujo;
         public VisitasController(IVisitaFlujo flujo) => _flujo = flujo;
 
+        [Authorize(Roles = "Administrador,Coordinador,Voluntario")]
         [HttpGet]
         public async Task<ActionResult<IReadOnlyList<VisitaDto>>> Listar([FromQuery] VisitaFiltro filtro, CancellationToken ct)
         {
@@ -22,9 +24,11 @@ namespace AdopcionAPI.Controllers
             return Ok(r.Items);
         }
 
+        [Authorize(Roles = "Administrador,Coordinador,Voluntario")]
         [HttpGet("{id:int:min(1)}")]
         public async Task<ActionResult<VisitaDto>> Obtener(int id, CancellationToken ct) => Ok(await _flujo.ObtenerAsync(id, ct));
 
+        [Authorize(Roles = "Administrador,Coordinador")]
         [HttpPost]
         public async Task<ActionResult<VisitaDto>> Crear(VisitaCrearDTO dto, CancellationToken ct)
         {
@@ -32,6 +36,7 @@ namespace AdopcionAPI.Controllers
             return CreatedAtAction(nameof(Obtener), new { id = c.IdVisita }, c);
         }
 
+        [Authorize(Roles = "Administrador,Voluntario")]
         [HttpPatch("{id:int:min(1)}/resultado")]
         public async Task<IActionResult> RegistrarResultado(int id, VisitaResultadoDTO dto, CancellationToken ct)
         {
