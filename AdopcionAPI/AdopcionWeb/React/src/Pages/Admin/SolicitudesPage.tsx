@@ -99,8 +99,9 @@ export default function SolicitudesPage({
     voluntarios[0] ? String(voluntarios[0].idVoluntario) : ""
   );
   const [visitDate, setVisitDate] = useState(() => {
-    const d = new Date(Date.now() + 24 * 60 * 60 * 1000);
-    return d.toISOString().slice(0, 16);
+    const now = new Date();
+    const pad = (n: number) => String(n).padStart(2, "0");
+    return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}T${pad(now.getHours())}:${pad(now.getMinutes())}`;
   });
 
   // Confirm modal state for state transitions

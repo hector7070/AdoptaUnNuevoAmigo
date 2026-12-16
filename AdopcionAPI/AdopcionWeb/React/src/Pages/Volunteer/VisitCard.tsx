@@ -45,7 +45,9 @@ export function VisitCard({
 
   const resultadoLabel = visita.resultado;
   const isPending = resultadoLabel === "Pendiente";
-  const isFutureDate = isPending && new Date(visita.fecha).getTime() > Date.now();
+  const endOfToday = new Date();
+  endOfToday.setHours(23, 59, 59, 999);
+  const isFutureDate = isPending && new Date(visita.fecha).getTime() > endOfToday.getTime();
 
   const requestDecision = (favorable: boolean) => {
     setLocalError(null);
