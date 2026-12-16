@@ -1,4 +1,4 @@
-name: CI Build
+name: CI Build & Test
 
 on:
   push:
@@ -7,19 +7,22 @@ on:
     branches: [ "main" ]
 
 jobs:
-  build:
+  build-and-test:
     runs-on: ubuntu-latest
 
     steps:
     - uses: actions/checkout@v4
-    
+
     - name: Configurar .NET 10.0
       uses: actions/setup-dotnet@v4
       with:
         dotnet-version: 10.0.x
-        
-    - name: Restaurar dependencias
+
+    - name: Restaurar dependencias (API, Web y Pruebas)
       run: dotnet restore AdopcionAPI/AdopcionAPI.slnx
-      
-    - name: Compilar solución (API + Web)
+
+    - name: Compilar solución (API, Web y Pruebas)
       run: dotnet build AdopcionAPI/AdopcionAPI.slnx --no-restore
+
+    - name: Ejecutar pruebas unitarias e integración (xUnit)
+      run: dotnet test AdopcionAPI/Pruebas/Pruebas.csproj --no-build --verbosity normal

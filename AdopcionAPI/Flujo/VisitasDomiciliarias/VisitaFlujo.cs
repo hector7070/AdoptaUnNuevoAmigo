@@ -27,12 +27,15 @@ namespace Flujo.VisitasDomiciliarias
             var s = await _solicitudDA.ObtenerPorIdAsync(dto.SolicitudId, ct)
                 ?? throw new NoEncontradoException("Solicitud", dto.SolicitudId);
 
+            var hoy = FechaLocal(ahora);
+            var fechaVisita = FechaLocal(dto.Fecha);
+
             if (s.Estado is not (EstadoSolicitud.EnRevision or EstadoSolicitud.VisitaProgramada))
                 throw new ConflictoException($"Solo se programan visitas para solicitudes EnRevision o VisitaProgramada (actual: {s.Estado}).");
             if (!await _voluntarioDA.ExisteActivoAsync(dto.VoluntarioId, ct))
                 throw new ValidacionNegocioException($"El voluntario {dto.VoluntarioId} no existe o está inactivo.");
-            if (dto.Fecha < ahora)
-                throw new ValidacionNegocioException("La fecha de la visita no puede estar en el pasado.");
+            if (fechaVisita < hoy)
+                throw new ValidacionNegocioException("La fecha de la visita no puede ser anterior al día de hoy.");
             if (await _visitaDA.ExistePendienteAsync(dto.SolicitudId, ct))
                 throw new ConflictoException("La solicitud ya tiene una visita pendiente.");
 
@@ -55,13 +58,21 @@ namespace Flujo.VisitasDomiciliarias
                 throw new ConflictoException("La visita ya tiene un resultado registrado.");
             if (dto.Resultado == ResultadoVisita.Pendiente)
                 throw new ValidacionNegocioException("El resultado debe ser Favorable o Desfavorable.");
-            if (ahora < v.Fecha)
-                throw new ValidacionNegocioException("No se puede registrar el resultado de una visita futura.");
+            if (FechaLocal(ahora) < FechaLocal(v.Fecha))
+                throw new ValidacionNegocioException("No se puede registrar el resultado de una visita programada para un día futuro.");
             if (dto.Resultado == ResultadoVisita.Desfavorable && string.IsNullOrWhiteSpace(dto.Observaciones))
                 throw new ValidacionNegocioException("Las observaciones son obligatorias cuando el resultado es desfavorable.");
 
             if (!await _visitaDA.RegistrarResultadoAsync(id, dto.Resultado, dto.Observaciones?.Trim(), ct))
                 throw new NoEncontradoException("Visita", id);
+        }
+
+        private DateTime FechaLocal(DateTime utc)
+        {
+            var utcKind = utc.Kind == DateTimeKind.Local
+                ? utc.ToUniversalTime()
+                : DateTime.SpecifyKind(utc, DateTimeKind.Utc);
+            return TimeZoneInfo.ConvertTimeFromUtc(utcKind, _reloj.LocalTimeZone).Date;
         }
 
         public async Task<ResultadoPaginado<VisitaDto>> ListarAsync(VisitaFiltro f, CancellationToken ct)
