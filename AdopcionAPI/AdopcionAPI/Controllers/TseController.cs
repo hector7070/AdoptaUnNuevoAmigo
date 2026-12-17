@@ -32,6 +32,16 @@ namespace AdopcionAPI.Controllers
                 return StatusCode(StatusCodes.Status503ServiceUnavailable,
                     new ProblemDetails { Title = "No se pudo consultar el TSE." });
             }
+            catch (System.Text.Json.JsonException)
+            {
+                return StatusCode(StatusCodes.Status503ServiceUnavailable,
+                    new ProblemDetails { Title = "No se pudo consultar el TSE." });
+            }
+            catch (TaskCanceledException) when (!ct.IsCancellationRequested)
+            {
+                return StatusCode(StatusCodes.Status503ServiceUnavailable,
+                    new ProblemDetails { Title = "No se pudo consultar el TSE." });
+            }
         }
     }
 }
